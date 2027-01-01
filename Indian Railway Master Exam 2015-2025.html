@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indian Railway Master Exam 2015-2025</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081321;color:#fff;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#063b70,#087f8c);padding:20px;text-align:center}
+main{max-width:950px;margin:auto;padding:12px}
+.card{background:#14243a;border:1px solid #30445f;border-radius:14px;padding:14px;margin:12px 0}
+button,select{border:0;border-radius:9px;padding:12px;background:#1685df;color:#fff;font-weight:bold;cursor:pointer;margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.option{display:block;width:100%;text-align:left;background:#263b55}
+.option.selected{background:#087f8c}.option.right{background:#16804f}.option.bad{background:#a33b45}
+.hidden{display:none}
+</style></head><body>
+<header><h2>🚆 Indian Railway Master Exam</h2>অনুশীলন প্রশ্ন | 2015–2025</header>
+<main>
+<div id="menu" class="card"></div>
+<div id="quiz" class="card hidden">
+ <button id="back">← Back</button> <strong id="timer"></strong>
+ <p id="info"></p><h3 id="question"></h3><div id="options"></div><p id="explain"></p>
+ <button id="prev">Previous</button> <button id="next">Next</button> <button id="submit">Submit Test</button>
+</div>
+</main>
+<script>
+const exams=["RRB NTPC","RRB Group D","RRB ALP","RRB Technician","RPF Constable","RPF SI","RRB JE","RRB Paramedical","RRB Ministerial"];
+const years=[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+const PARTS=500, SIZE=30;
+
+/* নিজের প্রশ্ন দিতে চাইলে এখানে লিখুন। a = সঠিক অপশনের নম্বর (0 থেকে)
+   উদাহরণ: "RRB NTPC|2015|1":[{q:"প্রশ্ন",o:["ক","খ","গ","ঘ"],a:1,e:"ব্যাখ্যা"}] */
+const EXTRA={};
+
+const GK=`জাতীয় পাখি কোনটি (ভারত)?|ময়ূর|দোয়েল|কোকিল|টিয়া
+ভারতের প্রথম যাত্রীবাহী ট্রেন কোন সালে চলে?|1853|1857|1885|1905
+ভারতের প্রথম যাত্রীবাহী ট্রেন কোথা থেকে কোথায় যায়?|বোম্বে থেকে থানে|হাওড়া থেকে হুগলি|দিল্লি থেকে আগ্রা|মাদ্রাজ থেকে আর্কট
+ভারতের প্রথম রাষ্ট্রপতি কে?|রাজেন্দ্র প্রসাদ|জওহরলাল নেহরু|এস. রাধাকৃষ্ণন|বল্লভভাই প্যাটেল
+ভারতের প্রথম প্রধানমন্ত্রী কে?|জওহরলাল নেহরু|মহাত্মা গান্ধী|রাজেন্দ্র প্রসাদ|লালবাহাদুর শাস্ত্রী
+ভারতের সংবিধান কবে কার্যকর হয়?|26 জানুয়ারি 1950|15 আগস্ট 1947|26 নভেম্বর 1949|2 অক্টোবর 1950
+পশ্চিমবঙ্গের রাজধানী কোনটি?|কলকাতা|দুর্গাপুর|শিলিগুড়ি|আসানসোল
+বিহারের রাজধানী কোনটি?|পাটনা|রাঁচি|গয়া|ভাগলপুর
+রাজস্থানের রাজধানী কোনটি?|জয়পুর|যোধপুর|উদয়পুর|কোটা
+কেরলের রাজধানী কোনটি?|তিরুবনন্তপুরম|কোচি|কোঝিকোড়|মহীশূর
+আয়তনে ভারতের বৃহত্তম রাজ্য কোনটি?|রাজস্থান|মধ্যপ্রদেশ|মহারাষ্ট্র|উত্তরপ্রদেশ
+আয়তনে ভারতের ক্ষুদ্রতম রাজ্য কোনটি?|গোয়া|সিকিম|ত্রিপুরা|মণিপুর
+ভারতের জাতীয় সঙ্গীত কার রচনা?|রবীন্দ্রনাথ ঠাকুর|বঙ্কিমচন্দ্র চট্টোপাধ্যায়|কাজী নজরুল ইসলাম|দ্বিজেন্দ্রলাল রায়
+পলাশীর যুদ্ধ কোন সালে হয়?|1757|1764|1857|1526
+হীরাকুঁদ বাঁধ কোন নদীর উপর?|মহানদী|গোদাবরী|কৃষ্ণা|নর্মদা`.split('\n');
+const BN=`'গীতাঞ্জলি' কার লেখা?|রবীন্দ্রনাথ ঠাকুর|কাজী নজরুল ইসলাম|জীবনানন্দ দাশ|সুকান্ত ভট্টাচার্য
+'পথের পাঁচালী' কার লেখা?|বিভূতিভূষণ বন্দ্যোপাধ্যায়|তারাশঙ্কর বন্দ্যোপাধ্যায়|মানিক বন্দ্যোপাধ্যায়|শরৎচন্দ্র চট্টোপাধ্যায়
+'আনন্দমঠ' কার লেখা?|বঙ্কিমচন্দ্র চট্টোপাধ্যায়|শরৎচন্দ্র চট্টোপাধ্যায়|ঈশ্বরচন্দ্র বিদ্যাসাগর|মধুসূদন দত্ত
+'অগ্নিবীণা' কার কাব্য?|কাজী নজরুল ইসলাম|রবীন্দ্রনাথ ঠাকুর|সুকান্ত ভট্টাচার্য|জীবনানন্দ দাশ
+'মেঘনাদবধ কাব্য' কার রচনা?|মাইকেল মধুসূদন দত্ত|হেমচন্দ্র বন্দ্যোপাধ্যায়|নবীনচন্দ্র সেন|বিহারীলাল চক্রবর্তী
+'আবোল তাবোল' কার লেখা?|সুকুমার রায়|সত্যজিৎ রায়|উপেন্দ্রকিশোর রায়চৌধুরী|লীলা মজুমদার
+'নীলদর্পণ' নাটক কার?|দীনবন্ধু মিত্র|গিরিশচন্দ্র ঘোষ|দ্বিজেন্দ্রলাল রায়|মধুসূদন দত্ত
+'সূর্য'-এর সমার্থক শব্দ কোনটি?|রবি|শশী|অনল|পবন
+'জল'-এর সমার্থক শব্দ কোনটি?|বারি|গিরি|গগন|অনল
+'আগুন'-এর সমার্থক শব্দ কোনটি?|অনল|অনিল|সলিল|অচল
+'আকাশ'-এর সমার্থক শব্দ কোনটি?|গগন|পবন|ধরা|সাগর
+'আদি'-র বিপরীত শব্দ কী?|অন্ত|মধ্য|নতুন|শুরু
+'উন্নতি'-র বিপরীত শব্দ কী?|অবনতি|প্রগতি|বৃদ্ধি|বিনতি
+'সরল'-এর বিপরীত শব্দ কী?|জটিল|সহজ|কোমল|তরল
+'আয়'-এর বিপরীত শব্দ কী?|ব্যয়|লাভ|জমা|সঞ্চয়`.split('\n');
+const SC=`জলের রাসায়নিক সংকেত কী?|H2O|CO2|O2|NaCl
+সাধারণ লবণের সংকেত কী?|NaCl|KCl|CaCO3|HCl
+উদ্ভিদ সালোকসংশ্লেষে কোন গ্যাস নেয়?|কার্বন ডাই-অক্সাইড|অক্সিজেন|নাইট্রোজেন|হাইড্রোজেন
+বায়ুমণ্ডলে সবচেয়ে বেশি কোন গ্যাস?|নাইট্রোজেন|অক্সিজেন|আর্গন|কার্বন ডাই-অক্সাইড
+বলের SI একক কী?|নিউটন|জুল|ওয়াট|প্যাসকেল
+বিদ্যুৎ প্রবাহের SI একক কী?|অ্যাম্পিয়ার|ভোল্ট|ওহম|ওয়াট
+সূর্যালোক থেকে ত্বকে কোন ভিটামিন তৈরি হয়?|ভিটামিন D|ভিটামিন A|ভিটামিন C|ভিটামিন K
+রক্ত জমাট বাঁধতে কোন ভিটামিন লাগে?|ভিটামিন K|ভিটামিন A|ভিটামিন B1|ভিটামিন E
+মানবদেহের বৃহত্তম অঙ্গ কোনটি?|ত্বক|যকৃৎ|ফুসফুস|মস্তিষ্ক
+সূর্যের নিকটতম গ্রহ কোনটি?|বুধ|শুক্র|পৃথিবী|মঙ্গল`.split('\n');
+function fact(line,n){
+ const [q,...o]=line.split("|"),k=n%4,r=o.slice(k).concat(o.slice(0,k));
+ return {q,o:r,a:r.indexOf(o[0]),e:"সঠিক উত্তর: "+o[0]};
+}
+// একটি সেট: 10 GK, 8 বাংলা, 6 বিজ্ঞান, 6 রিজনিং
+function mix(part){
+ const pick=(bank,c)=>Array.from({length:c},(_,i)=>fact(bank[(part*c+i)%bank.length],part+i));
+ return [...pick(GK,10),...pick(BN,8),...pick(SC,6),...Array.from({length:6},(_,i)=>make(part*6+i,i%T.length))];
+}
+// প্রতিটি n-এর জন্য (a,b) জোড়া আলাদা, তাই প্রশ্নের সংখ্যা মেলে না
+const T=[
+ (a,b)=>[`পরের সংখ্যা কত? ${a}, ${a+b}, ${a+2*b}, ${a+3*b}, ?`,a+4*b],
+ (a,b)=>[`পরের সংখ্যা কত? ${a}, ${a+b}, ${a+2*b+1}, ${a+3*b+3}, ?`,a+4*b+6],
+ (a,b)=>[`যদি P # Q = 2P + Q হয়, তবে ${a} # ${b} = কত?`,2*a+b],
+ (a,b)=>[`একজন পূর্বে ${a+b} মিটার গিয়ে পশ্চিমে ${b} মিটার ফিরল। শুরু থেকে দূরত্ব কত মিটার?`,a],
+ (a,b)=>[`একটি সারিতে রবি বাম দিক থেকে ${a}-তম ও ডান দিক থেকে ${b}-তম। মোট কতজন?`,a+b-1]
+];
+
+function make(n,type){
+ const a=100+(n%997), b=2+Math.floor(n/997);
+ const [q,ans]=T[type](a,b);
+ const o=[...new Set([ans,ans+10,ans-1,ans+2,ans+100])].slice(0,4);
+ const shift=(n*7)%4, r=o.slice(shift).concat(o.slice(0,shift));
+ return {q,o:r,a:r.indexOf(ans),e:"সঠিক উত্তর: "+ans};
+}
+function partQuestions(ei,yi,p){
+ const own=EXTRA[exams[ei]+"|"+years[yi]+"|"+p]||[];
+ const part=(ei*years.length+yi)*PARTS+p-1;
+ return [...own,...mix(part).slice(own.length)];
+}
+
+const $=id=>document.getElementById(id);
+let list=[],ans={},cur=0,timer=null,left=0,practice=true,goBack=home;
+
+function button(parent,label,fn){
+ const x=document.createElement("button");x.textContent=label;x.onclick=fn;parent.appendChild(x);return x;
+}
+function screen(title,back){
+ clearInterval(timer);
+ $("quiz").classList.add("hidden");
+ const m=$("menu");m.classList.remove("hidden");m.innerHTML="";
+ if(back)button(m,"← Back",back);
+ const h=document.createElement("h3");h.textContent=title;m.appendChild(h);
+ const g=document.createElement("div");g.className="grid";m.appendChild(g);
+ window.scrollTo(0,0);return g;
+}
+function home(){
+ const g=screen("পরীক্ষা বেছে নাও");
+ exams.forEach((e,i)=>button(g,e,()=>yearMenu(i)));
+ [["General Knowledge",GK],["বাংলা",BN],["General Science",SC]].forEach(([name,bank])=>
+  button(g,name,()=>start(bank.map(fact),0,home)));
+ button(g,"Reasoning",()=>start(Array.from({length:30},(_,i)=>make(Math.floor(Math.random()*99000)+i,i%T.length)),0,home));
+ [25,50,100].forEach(c=>button(g,"Mock: "+c+" প্রশ্ন",()=>{
+  const first=Math.floor(Math.random()*1000);
+  const all=[0,1,2,3].flatMap(k=>mix(first+k));
+  start(all.slice(0,c),c*60,home);
+ }));
+}
+function yearMenu(ei){
+ const g=screen(exams[ei]+" | বছর",home);
+ years.forEach((y,yi)=>button(g,y,()=>partMenu(ei,yi)));
+}
+function partMenu(ei,yi){
+ const g=screen(exams[ei]+" | "+years[yi]+" | প্রতি Part-এ 30 প্রশ্ন",()=>yearMenu(ei));
+ for(let p=1;p<=PARTS;p++)button(g,"Part "+p,()=>start(partQuestions(ei,yi,p),0,()=>partMenu(ei,yi)));
+}
+function start(q,seconds,back){
+ clearInterval(timer);
+ list=q;ans={};cur=0;goBack=back;practice=!seconds;left=seconds;
+ $("menu").classList.add("hidden");$("quiz").classList.remove("hidden");
+ ["prev","next","submit","options"].forEach(id=>$(id).classList.remove("hidden"));
+ $("timer").textContent=practice?"Practice Mode":"";
+ if(!practice){tick();timer=setInterval(()=>{left--;tick();if(left<=0)submit();},1000);}
+ show();window.scrollTo(0,0);
+}
+function tick(){$("timer").textContent="Time: "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0");}
+function show(){
+ const q=list[cur],picked=ans[cur],done=practice&&picked!==undefined;
+ $("info").textContent=`প্রশ্ন ${cur+1}/${list.length} | উত্তর দিয়েছ ${Object.keys(ans).length}`;
+ $("question").textContent=q.q;$("options").innerHTML="";
+ q.o.forEach((o,i)=>{
+  const x=button($("options"),"ABCD"[i]+". "+o,()=>{if(done)return;ans[cur]=i;show();});
+  x.className="option"+(picked===i?" selected":"")+(done&&i===q.a?" right":done&&picked===i?" bad":"");
+ });
+ $("explain").textContent=done?q.e:"";
+}
+function submit(){
+ clearInterval(timer);
+ let c=0,w=0;list.forEach((q,i)=>{if(ans[i]!==undefined)ans[i]===q.a?c++:w++;});
+ ["prev","next","submit","options"].forEach(id=>$(id).classList.add("hidden"));
+ $("info").textContent="🏆 ফলাফল";
+ $("question").textContent="Score: "+(c-w/3).toFixed(2)+" / "+list.length;
+ $("explain").textContent=`সঠিক ${c}, ভুল ${w}, বাকি ${list.length-c-w} (ভুলে −⅓)`;
+}
+$("back").onclick=()=>goBack();
+$("prev").onclick=()=>{if(cur>0){cur--;show();}};
+$("next").onclick=()=>{if(cur<list.length-1){cur++;show();}};
+$("submit").onclick=submit;
+home();
+</script></body></html>
